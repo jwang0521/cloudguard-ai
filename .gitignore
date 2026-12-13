@@ -66,3 +66,26 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+# CMake build artifacts
+build/
+build-linux/
+cmake-build-*/
+
+# Python virtual environments
+.venv/
+__pycache__/
+*.pyc
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# macOS system files
+.DS_Store
+
+# Terraform artifacts
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
