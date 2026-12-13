@@ -1,0 +1,19 @@
+# Git metadata
+.git
+
+# Build artifacts
+build/
+build-linux/
+cmake-build-*/
+
+# Python environments and cache
+.venv/
+__pycache__/
+*.pyc
+
+# Environment variables and secrets
+.env
+.env.*
+
+# macOS system files
+.DS_Store
