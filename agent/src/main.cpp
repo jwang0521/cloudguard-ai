@@ -1,4 +1,6 @@
+
 #include "cpu_monitor.h"
+#include "memory_monitor.h"
 
 #include <chrono>
 #include <exception>
@@ -11,26 +13,57 @@ int main() {
 
     try {
         cloudguard::CpuMonitor cpuMonitor;
+        cloudguard::MemoryMonitor memoryMonitor;
 
-        // Collect the initial CPU sample.
+        // Collect CPU statistics.
         const auto previous = cpuMonitor.readStats();
 
-        // Wait for the sampling interval.
         std::this_thread::sleep_for(
             std::chrono::seconds(1)
         );
 
-        // Collect the second CPU sample.
         const auto current = cpuMonitor.readStats();
 
-        // Calculate CPU utilization.
-        const double usage =
+        const double cpuUsage =
             cpuMonitor.calculateUsage(previous, current);
 
-        std::cout << std::fixed
-                  << std::setprecision(2)
-                  << "CPU Usage: "
-                  << usage << "%\n";
+        // Collect memory statistics.
+        const auto memory = memoryMonitor.readStats();
+
+        // Convert Linux memory units to GiB.
+        constexpr double KB_PER_GIB = 1024.0 * 1024.0;
+
+        std::cout << std::fixed << std::setprecision(2);
+
+        std::cout << "--------------------------------\n";
+
+        std::cout << "CPU Usage:        "
+                  << cpuUsage << "%\n";
+
+        std::cout << "Memory Usage:     "
+                  << memory.usagePercent() << "%\n";
+
+        std::cout << "Total Memory:     "
+                  << memory.totalKB / KB_PER_GIB
+                  << " GiB\n";
+
+        std::cout << "Used Memory:      "
+                  << memory.usedKB() / KB_PER_GIB
+                  << " GiB\n";
+
+        std::cout << "Available Memory: "
+                  << memory.availableKB / KB_PER_GIB
+                  << " GiB\n";
+
+        if (memory.swapTotalKB == 0) {
+            std::cout << "Swap Usage:       N/A\n";
+        } else {
+            std::cout << "Swap Usage:       "
+                      << memory.swapUsagePercent()
+                      << "%\n";
+        }
+
+        std::cout << "--------------------------------\n";
 
     } catch (const std::exception& error) {
         std::cerr << "Monitoring error: "
